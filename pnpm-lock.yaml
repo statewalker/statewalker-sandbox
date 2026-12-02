@@ -4392,8 +4392,8 @@ packages:
   '@statewalker/webrun-biscuit@0.2.3':
     resolution: {integrity: sha512-OgdQqAzzmDI2OQd8Mt1pWlEkAbshIbql0lbRitBqCVAZG0zuGtAS+K2qSoTEczdDGWUrAH+hm/cD9UdoDOXfJA==}
 
-  '@statewalker/webrun-builder@0.5.0':
-    resolution: {integrity: sha512-980UYXm+KDHX9jROnKKxBdcOZgusyjO5aF2iYQY4TEKFW6HriLa6DQfEhRFgLSWY7bnpV/fBpP8PBWzQ8lXCbQ==}
+  '@statewalker/webrun-builder@0.5.1':
+    resolution: {integrity: sha512-p2Yu2BkGR7+vYiMFw9JYusaQnZ1/fSSby1HxVqnV/u0Y54oB7Hkyxap4PDVRl3G62tzYTyCnx33j/JyoVWKhIQ==}
 
   '@statewalker/webrun-bundler@0.2.0':
     resolution: {integrity: sha512-uSZRik5cqA8YC94psLJChrXdslPR25NWi63ynsJb9jjOCajH4ga04rcmNsLCf1mzJgCHaOlzrn3QTR2TF1h3yQ==}
@@ -10784,7 +10784,7 @@ snapshots:
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
 
-  '@statewalker/webrun-builder@0.5.0':
+  '@statewalker/webrun-builder@0.5.1':
     dependencies:
       '@statewalker/webrun-files': 0.12.0
 
@@ -10831,7 +10831,7 @@ snapshots:
 
   '@statewalker/webrun-modules-build@0.7.0':
     dependencies:
-      '@statewalker/webrun-builder': 0.5.0
+      '@statewalker/webrun-builder': 0.5.1
       '@statewalker/webrun-files': 0.12.0
       '@statewalker/webrun-modules': 0.4.0
       '@statewalker/webrun-tailwind': 0.3.0
