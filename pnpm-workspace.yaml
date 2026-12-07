@@ -82,7 +82,7 @@ catalog:
   "@modelcontextprotocol/client": ^2.4.0
   "@modelcontextprotocol/server": ^2.4.0
   "@hono/zod-openapi": ^1.6.3
-  "@readme/openapi-parser": ^10.0.0
+  "@readme/openapi-parser": ^11.0.0
   "@lume/kiwi": ^0.4.4
   "@statewalker/shared-adapters": ^0.1.0
   "@statewalker/shared-generators": ^0.1.0
