@@ -1367,7 +1367,7 @@ importers:
         version: 0.12.1
       '@statewalker/webrun-files-sqlite':
         specifier: ^0.13.1
-        version: 0.13.2
+        version: 0.13.3
       '@statewalker/webrun-storage':
         specifier: ^0.3.0
         version: 0.3.0
@@ -4411,8 +4411,8 @@ packages:
   '@statewalker/webrun-files-node@0.12.1':
     resolution: {integrity: sha512-+ky0Iw/p7sg6AgR/MsabWu6rFOSnVZt+gSkaOvV1Hp8WfUd/VzR68ohVYiafyw81K5XqZDQq6WCwSwRYTY0CPA==}
 
-  '@statewalker/webrun-files-sqlite@0.13.2':
-    resolution: {integrity: sha512-E26aJdmeCKaZBOo9GsbGzb4zzERus4b/LmOrWW53OMgT7ftE57rIvxTWShuFMNbOIj6dtILLNfnssTl1vv/SUQ==}
+  '@statewalker/webrun-files-sqlite@0.13.3':
+    resolution: {integrity: sha512-QKree6ujlSlK0WSN0scsyii/7I79TNWD0IKLsTcmzvGjHgVFpt1ZxwZK3iRtdpmMTIZ1x3db9RdV+6glqUmCBg==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@statewalker/webrun-files@0.12.1':
@@ -10827,7 +10827,7 @@ snapshots:
     dependencies:
       '@statewalker/webrun-files': 0.12.1
 
-  '@statewalker/webrun-files-sqlite@0.13.2':
+  '@statewalker/webrun-files-sqlite@0.13.3':
     dependencies:
       '@statewalker/db-api': 0.1.7
       '@statewalker/db-sqlite': 0.1.4
