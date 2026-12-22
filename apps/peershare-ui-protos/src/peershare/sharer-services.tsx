@@ -1,5 +1,5 @@
 import { Button, Card, cn, Input, Label } from "@statewalker/ui.view.shadcn";
-import { Pencil, Plus, Power, RefreshCw, Star, UserPlus } from "lucide-react";
+import { Pause, Pencil, Play, Plus, Power, RefreshCw, Star, UserPlus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
   type DraftCheck,
@@ -11,38 +11,39 @@ import {
   type Warning,
 } from "../model.js";
 import { Field, HealthTag } from "../vendor/services/services.js";
+import { Confirm } from "../vendor/team/team.js";
 
 /**
  * The Sharer's page: who is sharing, what is shared, and the two actions that
- * matter — invite a guest, turn the server off. Controlled: every change is a
+ * matter — invite a guest, stop sharing. Controlled: every change is a
  * callback; the parent (or the scenario's fake mesh) owns the list.
  */
 export interface SharerServicesProps {
   sharerName: string;
   onSharerNameChange?: (name: string) => void;
   services: Service[];
-  /** False after "Turn off server": guests see the Sharer offline. */
+  /** False after "Stop sharing": guests see the Sharer offline. */
   serverOn?: boolean;
   /** Opens the add form even when services exist (story states). */
   adding?: boolean;
-  onExpose: (draft: ServiceDraft, kind: UpstreamKind) => void;
+  onShare: (draft: ServiceDraft, kind: UpstreamKind) => void;
   onEdit?: (id: string, draft: ServiceDraft, kind: UpstreamKind) => void;
   onProbe: (id: string) => void;
   onToggle: (id: string) => void;
+  onMakeDefault: (id: string) => void;
+  onRemove: (id: string) => void;
   onInvite: () => void;
   onServer?: (on: boolean) => void;
 }
 
 const warningWords: Record<Warning, string> = {
-  "ws-needed":
-    "It uses WebSockets (live reload, chat…). Pages load for guests, but those parts stay still.",
   "cookies-set": "It signs people in with cookies. Guests may have to sign in again on every page.",
   "cors-missing":
-    "It does not let the PeerShare page call it (no CORS headers). Allow https://tools.sandclaw.ai in its settings, or run it on this computer and share it through the Bridge.",
+    "It does not let the PeerShare page call it (no CORS headers). Allow https://tools.sandclaw.ai in its settings, or run it on this computer and share it through the local proxy.",
 };
 
 const kindWords: Record<UpstreamKind, string> = {
-  bridged: "through the Bridge on this computer",
+  bridged: "through the local proxy on this computer",
   direct: "directly",
 };
 
@@ -51,10 +52,10 @@ function Advice({ service }: { service: Service }) {
   const text: Partial<Record<Health, ReactNode>> = {
     down:
       service.kind === "bridged"
-        ? "PeerShare cannot reach it. Check that it is running on this computer and that the Bridge is still open, then test again."
+        ? "PeerShare cannot reach it. Check that it is running on this computer and that the local proxy is connected, then test again."
         : "PeerShare cannot reach it. Check the address and that the service is online, then test again.",
     slow: "It answers, but slowly. Guests will wait for its pages.",
-    disabled: "Turned off: guests see a “paused” page instead. Turn it on again any time.",
+    disabled: "Guests see that you paused it. Resume it any time.",
   };
   const said = text[service.health];
   if (said == null && service.warnings.length === 0) return null;
@@ -78,7 +79,7 @@ function Advice({ service }: { service: Service }) {
 
 const emptyDraft: ServiceDraft = { name: "", target: "", isDefault: true };
 
-function ExposeForm({
+function ShareForm({
   initial,
   self,
   services,
@@ -118,8 +119,8 @@ function ExposeForm({
       </Field>
       <Field
         id="share-target"
-        label="Local URL to expose"
-        hint="A service on this computer (through the Bridge), or a remote https:// address that allows calls from PeerShare."
+        label="Address"
+        hint="A service on this computer (through the local proxy), or a remote https:// address that allows calls from PeerShare."
         error={errors.target}
       >
         <Input
@@ -158,11 +159,15 @@ function ServiceRow({
   onProbe,
   onToggle,
   onEdit,
+  onMakeDefault,
+  onRemove,
 }: {
   service: Service;
   onProbe: () => void;
   onToggle: () => void;
   onEdit: () => void;
+  onMakeDefault: () => void;
+  onRemove: () => void;
 }) {
   return (
     <li className="grid gap-3 border-b p-4">
@@ -176,7 +181,7 @@ function ServiceRow({
         )}
       </div>
       <p className="text-muted-foreground min-w-0 text-sm break-all">
-        exposing <span className="text-foreground font-mono">{service.target}</span>{" "}
+        <span className="text-foreground font-mono">{service.target}</span>{" "}
         {kindWords[service.kind]}
       </p>
       <Advice service={service} />
@@ -193,8 +198,21 @@ function ServiceRow({
           <Pencil /> Edit
         </Button>
         <Button size="sm" variant="outline" onClick={onToggle}>
-          <Power /> {service.enabled ? "Turn off" : "Turn on"}
+          {service.enabled ? <Pause /> : <Play />} {service.enabled ? "Pause" : "Resume"}
         </Button>
+        {!service.isDefault && (
+          <Button size="sm" variant="outline" onClick={onMakeDefault}>
+            <Star /> Make default
+          </Button>
+        )}
+        <Confirm
+          trigger="Remove"
+          title={`Remove ${service.name}?`}
+          action={`Remove ${service.name}`}
+          onConfirm={onRemove}
+        >
+          <span>Guests can no longer open it. To share it again, add it again.</span>
+        </Confirm>
       </div>
     </li>
   );
@@ -206,17 +224,24 @@ export function SharerServices({
   services,
   serverOn = true,
   adding = false,
-  onExpose,
+  onShare,
   onEdit,
   onProbe,
   onToggle,
+  onMakeDefault,
+  onRemove,
   onInvite,
   onServer,
 }: SharerServicesProps) {
   const [formOpen, setFormOpen] = useState(adding);
   const [editing, setEditing] = useState<string | undefined>();
   const showForm = services.length === 0 || formOpen;
-  const canInvite = serverOn && services.some((s) => s.enabled);
+  // An invite says who it is from, and opens on something to see.
+  const needs = !sharerName.trim()
+    ? "Enter your name first: the invite tells your guest who it is from."
+    : !services.some((s) => s.enabled)
+      ? "Share a service first, so your guest has something to see."
+      : undefined;
 
   return (
     <Card className="w-full max-w-2xl gap-0 py-0">
@@ -236,7 +261,8 @@ export function SharerServices({
 
       {!serverOn && (
         <p className="border-warning/60 bg-warning/10 border-b p-4 text-sm">
-          The server is off. Guests see you as offline until you turn it on again.
+          Sharing is off. Guests see you as offline; they reconnect by themselves when you start
+          again.
         </p>
       )}
 
@@ -244,7 +270,7 @@ export function SharerServices({
         {services.map((service) =>
           editing === service.id ? (
             <li key={service.id} className="border-b p-4">
-              <ExposeForm
+              <ShareForm
                 initial={{
                   name: service.name,
                   target: service.target,
@@ -267,6 +293,8 @@ export function SharerServices({
               onProbe={() => onProbe(service.id)}
               onToggle={() => onToggle(service.id)}
               onEdit={() => setEditing(service.id)}
+              onMakeDefault={() => onMakeDefault(service.id)}
+              onRemove={() => onRemove(service.id)}
             />
           ),
         )}
@@ -274,13 +302,13 @@ export function SharerServices({
 
       {showForm ? (
         <div className="border-b p-4">
-          <ExposeForm
+          <ShareForm
             initial={{ ...emptyDraft, isDefault: services.length === 0 }}
             services={services}
-            submitText="Expose service"
+            submitText="Share service"
             onCancel={services.length > 0 ? () => setFormOpen(false) : undefined}
             onSubmit={(draft, kind) => {
-              onExpose(draft, kind);
+              onShare(draft, kind);
               setFormOpen(false);
             }}
           />
@@ -288,17 +316,18 @@ export function SharerServices({
       ) : (
         <div className="flex justify-end border-b p-4">
           <Button variant="outline" onClick={() => setFormOpen(true)}>
-            <Plus /> Add another service
+            <Plus /> Share another service
           </Button>
         </div>
       )}
 
-      <div className="flex flex-wrap justify-end gap-2 p-4">
-        <Button onClick={onInvite} disabled={!canInvite}>
-          <UserPlus /> Invite Guest User
+      <div className="flex flex-wrap items-center justify-end gap-2 p-4">
+        {needs && <p className="text-muted-foreground flex-1 text-sm">{needs}</p>}
+        <Button onClick={onInvite} disabled={!serverOn || needs != null}>
+          <UserPlus /> Invite a guest
         </Button>
         <Button variant="outline" onClick={() => onServer?.(!serverOn)}>
-          <Power /> {serverOn ? "Turn off server" : "Turn on server"}
+          <Power /> {serverOn ? "Stop sharing" : "Start sharing"}
         </Button>
       </div>
     </Card>

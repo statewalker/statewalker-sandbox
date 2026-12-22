@@ -18,25 +18,28 @@ on/off state, and whether it is the Default Service.
 
 **Bridge** — the small downloadable program that runs on the Sharer's machine,
 listens on loopback, and relays the PeerShare page's requests to local Services with
-the cross-origin permission the page needs. It is not a member of any mesh.
+the cross-origin permission the page needs. It is not a member of any mesh. On screen:
+"local proxy".
 
 **Pairing token** — the random secret the Bridge prints at launch and hands to the
 PeerShare page; the Bridge answers nobody without it.
 
 **Invite** — a link (and the same link as a QR code) that admits one Guest, once,
-within 24 hours, to all the Sharer's Services.
+within 24 hours, to all the Sharer's Services. The Sharer names the Guest it is for. The
+browser that joined with it gets back in by it until Close session.
 
-**Viewer** — what a Guest sees after joining: the bar "SandClaw.ai presents: *Sharer*
+**Viewer** — what a Guest sees after joining: the bar "PeerShare: *Sharer*
 [Close session]" over the Service, which runs in its own isolated origin.
 
 **Probe** — the "Test again" check of one Service: reachable, how fast, and what will
-not work for Guests (cross-origin permission missing, WebSockets needed, cookies set).
+not work for Guests (cross-origin permission missing, cookies set).
 
 **Health** — the Probe's verdict: ok, slow, down, disabled, checking.
 
-**Pause** — turning one Service off. Guests stay members and see that it is paused.
+**Pause** — closing one Service to Guests until **Resume**. They stay members and see that it is
+paused.
 
-**Stop** — turning the whole server off ("Turn off server"). Guests see the Sharer as
+**Stop** — ending all sharing ("Stop sharing") until "Start sharing". Guests see the Sharer as
 offline and come back automatically when the Sharer returns.
 
 **Revoke** — removing one Guest for good.

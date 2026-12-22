@@ -5,10 +5,13 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Input,
 } from "@statewalker/ui.view.shadcn";
 import { Loader2, Lock } from "lucide-react";
+import { useState } from "react";
 import type { JoinOutcome } from "../model.js";
 import { EndPage, Frame } from "../vendor/join-invite/join-invite.js";
+import { Field } from "../vendor/services/services.js";
 
 /** Where the Guest is: the invite, waiting for the Sharer, or one of the Sharer's answers. */
 export type JoinStage = "invite" | "joining" | Exclude<JoinOutcome, "joined">;
@@ -43,7 +46,9 @@ export function GuestJoin({ sharerName, stage, onJoin, onDecline }: GuestJoinPro
   if (stage === "declined") {
     return (
       <EndPage title={`You declined ${sharerName}'s invite`}>
-        <span>Nothing was stored in this browser; you can close this tab.</span>
+        <span>
+          Nothing was stored in this browser. You can close this tab, or open the link again.
+        </span>
       </EndPage>
     );
   }
@@ -53,7 +58,7 @@ export function GuestJoin({ sharerName, stage, onJoin, onDecline }: GuestJoinPro
   return (
     <Frame>
       <CardHeader>
-        <CardTitle>{sharerName} invited you to see the services.</CardTitle>
+        <CardTitle>{sharerName} invited you to see their services</CardTitle>
         <CardDescription>
           Nothing to install: they open right here, in this browser.
         </CardDescription>
@@ -69,7 +74,7 @@ export function GuestJoin({ sharerName, stage, onJoin, onDecline }: GuestJoinPro
           <Lock className="size-3.5" /> It is end-to-end encrypted, even on public Wi-Fi.
         </p>
         <p className="text-muted-foreground text-xs">
-          You can reopen this link until you close the session.
+          Once you joined, this link lets this browser back in until you close the session.
         </p>
       </CardContent>
       <CardFooter className="grid gap-1">
@@ -95,5 +100,46 @@ export function GuestJoin({ sharerName, stage, onJoin, onDecline }: GuestJoinPro
         </Button>
       </CardFooter>
     </Frame>
+  );
+}
+
+/**
+ * The way back in from every page that ends a visit (declined, used, expired,
+ * revoked, session closed): an invite link, the same one or a new one.
+ */
+export function OpenInvite({ onOpen }: { onOpen: (url: string) => void }) {
+  const [link, setLink] = useState("");
+  const [error, setError] = useState<string>();
+  return (
+    <form
+      className="mx-auto grid w-full max-w-md gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const url = link.trim();
+        if (!url.includes("#join=")) return setError("Paste the whole invite link.");
+        setError(undefined);
+        setLink("");
+        onOpen(url);
+      }}
+    >
+      <Field
+        id="open-invite"
+        label="Invite link"
+        hint="Open an invite link to join someone's services."
+        error={error}
+      >
+        <Input
+          id="open-invite"
+          value={link}
+          aria-invalid={Boolean(error)}
+          onChange={(e) => setLink(e.target.value)}
+        />
+      </Field>
+      <div>
+        <Button type="submit" variant="outline" disabled={link.trim() === ""}>
+          Open
+        </Button>
+      </div>
+    </form>
   );
 }

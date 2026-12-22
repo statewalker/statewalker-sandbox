@@ -24,13 +24,13 @@ pnpm typecheck
 
 | Story | States |
 |---|---|
-| **PeerShare/Scenario** · DirkAndClaudia | Both sides on one fake mesh. Expose `http://localhost:5173` → probe → Invite Guest User → "Open the link from Dirk" → Join Dirk → viewer → Turn off / Turn off server / Revoke / Close session |
-| PeerShare/Sharer/Services | Empty (name, form, "Expose service" disabled until a URL) · OneService · Several (Bridged, Direct, off) · Probing · DownWithAdvice (incl. no CORS headers) · Warnings (WebSockets, cookies) · ServerOff · AddingAnother |
-| PeerShare/Sharer/Invite | NewLink (real QR code, copy, "works once, for 24 hours") · AlmostExpired · Used |
+| **PeerShare/Scenario** · DirkAndClaudia | Both sides on one fake mesh. Connect to the local proxy → share `http://localhost:5173` → probe → Invite a guest (named) → "Open the link from Dirk" → Join Dirk → viewer → Pause / Stop sharing / Revoke / Close session, and back in by a new link. The dashed boxes play what happens around the page: the proxy or a service stops, a day passes, a tab closes |
+| PeerShare/Sharer/Services | Empty (name, form, "Share service" disabled until a URL) · OneService · Several (Bridged, Direct, paused) · Probing · DownWithAdvice (incl. no CORS headers) · Warnings (cookies) · SharingOff · AddingAnother |
+| PeerShare/Sharer/Invite | WhoIsItFor · NewLink (real QR code, copy, "works once") · AlmostExpired · Expired · Used |
 | PeerShare/Sharer/Guests | TwoGuests (revoke asks first) · NobodyYet |
 | PeerShare/Sharer/Bridge | BeforeThePrompt (explains the local network prompt) · WaitingForTheAnswer · Connected · PermissionNeeded · BridgeNotRunning · TokenRejected |
-| PeerShare/Guest/Join | Invite · Joining · MachineOffline · AlreadyUsed · Expired · Declined |
-| PeerShare/Guest/Viewer | OneService ("SandClaw.ai presents: Dirk [Close session]") · Several (picker) · Paused · SharerOffline · Revoked · NothingShared |
+| PeerShare/Guest/Join | Invite · Joining · MachineOffline · AlreadyUsed · Expired · Declined · OpenAnotherLink |
+| PeerShare/Guest/Viewer | OneService ("PeerShare: Dirk [Close session]") · Several (picker) · Paused · ServiceDown · SharerOffline · Revoked · NothingShared |
 
 ## Reused and new
 
@@ -40,6 +40,7 @@ pnpm typecheck
 - `Frame` and `EndPage` (join-invite)
 - `Dot`, `Confirm` and `Choice` (team)
 - the shadcn primitives from `@statewalker/ui.view.shadcn`
+- `Field` also for whom an invite is for, and the link a guest pastes
 - the theme in `index.css`
 
 **New**, where the plan called for it:
@@ -63,23 +64,26 @@ pnpm typecheck
 ## What is fake
 
 `src/scenario/fake-mesh.ts` implements the commands of PLAN §2.2 in memory:
-`peershare:add-service`, `edit-service`, `toggle-service`, `probe`, `invite`,
-`revoke-guest`, `start`, `stop`, `join`, `decline`, `open` and `close-session`. It
+`peershare:add-service`, `edit-service`, `remove-service`, `set-default`, `toggle-service`,
+`probe`, `check-bridge`, `invite`, `revoke-guest`, `start`, `stop`, `open-link`, `join`,
+`decline`, `open` and `close-session`. It
 follows the rules the rungs settled: invites work once for 24 hours, and Pause, Stop,
-Revoke and Close session behave differently from each other.
+Revoke and Close session behave differently from each other. Every invite stays good until it
+is used or expires; the link a guest joined with lets that browser back in until Close session;
+and while sharing is off neither side hears of the other.
 
 What it does not do:
-- The probe always answers.
-- The Bridge is always connected.
+- The probe asks nobody: the scenario says what runs.
 - The viewer shows an inline stand-in page instead of the Service in an isolated
   origin.
-- `scenario:deliver-link` stands for the link travelling by chat or camera.
+- "Open the link from Dirk" stands for the link travelling by chat or camera.
+- `scenario:*` commands are what people and computers do around the page.
 
 Only `scenario.tsx` wires screens to the fake; every screen takes props and callbacks.
 
 ## Tests
 
-88 tests in 9 files:
+107 tests in 9 files:
 - `model.test.ts`: the target policy and names.
 - One file per screen:
   - U1 `sharer-services`
@@ -88,12 +92,13 @@ Only `scenario.tsx` wires screens to the fake; every screen takes props and call
   - U4 `viewer`
   - U5 `guests`
   - `bridge-status`
-- `scenario.test.tsx`: the full flow; a reused link is refused; server off and back on.
+- `scenario.test.tsx`: the full flow, and each way it goes wrong or starts again: a second invite, a
+  reopened, used or expired link, a refusal, either side away, the proxy or a service down.
 - `stories.test.tsx`: every story renders.
 
 Each screen's first test was written red before the screen existed. Exception: U1's
 tests after the first passed on their first run, because the screen was written whole
 after its first slice, so they are guards.
 
-The built Storybook was also clicked through in Chromium (Playwright), from exposing a
+The built Storybook was also clicked through in Chromium (Playwright), from sharing a
 service to Claudia viewing it, with no page errors and the theme applied.

@@ -41,6 +41,7 @@ export const invite: Invite = {
   url: "https://tools.sandclaw.ai/peer-share/invite#join=eyJyZWxheUFkZHJzIjpb&from=Dirk",
   expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
   used: false,
+  guestName: "Claudia",
 };
 
 export const guests: Guest[] = [

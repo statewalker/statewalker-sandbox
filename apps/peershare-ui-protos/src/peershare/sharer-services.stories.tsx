@@ -27,7 +27,7 @@ function Live({
         services={list}
         serverOn={on}
         adding={adding}
-        onExpose={(draft, kind) =>
+        onShare={(draft, kind) =>
           setList((l) => [
             ...l,
             { id: crypto.randomUUID(), ...draft, kind, enabled: true, health: "ok", warnings: [] },
@@ -39,6 +39,8 @@ function Live({
           const s = list.find((x) => x.id === id);
           if (s) set(id, { enabled: !s.enabled, health: s.enabled ? "disabled" : "ok" });
         }}
+        onMakeDefault={(id) => setList((l) => l.map((s) => ({ ...s, isDefault: s.id === id })))}
+        onRemove={(id) => setList((l) => l.filter((s) => s.id !== id))}
         onInvite={() => {}}
         onServer={setOn}
       />
@@ -53,13 +55,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** First visit: the name, one form, and "Expose service" disabled until a URL is typed. */
+/** First visit: the name, one form, and "Share service" disabled until a URL is typed. */
 export const Empty: Story = { args: { initial: [] } };
 
-/** After adding one: "fooService exposing http://localhost:5173". */
+/** After adding one: its address, and how it is reached. */
 export const OneService: Story = { args: { initial: [fooService] } };
 
-/** A local one through the Bridge, a remote https one directly, one turned off. */
+/** A local one through the local proxy, a remote https one directly, one paused. */
 export const Several: Story = { args: { initial: [fooService, docs, nas] } };
 
 export const Probing: Story = { args: { initial: [{ ...fooService, health: "checking" }] } };
@@ -76,9 +78,9 @@ export const DownWithAdvice: Story = {
 
 /** The probe's warnings: things that will not work for guests. */
 export const Warnings: Story = {
-  args: { initial: [{ ...fooService, health: "slow", warnings: ["ws-needed", "cookies-set"] }] },
+  args: { initial: [{ ...fooService, health: "slow", warnings: ["cookies-set"] }] },
 };
 
-export const ServerOff: Story = { args: { initial: [fooService], serverOn: false } };
+export const SharingOff: Story = { args: { initial: [fooService], serverOn: false } };
 
 export const AddingAnother: Story = { args: { initial: [fooService], adding: true } };

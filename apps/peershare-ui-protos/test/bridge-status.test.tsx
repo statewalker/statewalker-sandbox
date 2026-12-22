@@ -12,7 +12,7 @@ describe("Bridge status — what the page tells the Sharer about the Bridge", ()
 
     expect(screen.getByText(/devices on your local network/)).toBeTruthy();
     expect(screen.getByText(/choose “Allow”/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Connect to the Bridge" }));
+    fireEvent.click(screen.getByRole("button", { name: "Connect to the local proxy" }));
     expect(onCheck).toHaveBeenCalled();
   });
 
@@ -22,10 +22,10 @@ describe("Bridge status — what the page tells the Sharer about the Bridge", ()
   });
 
   it.each<[BridgeDiagnosis, RegExp, RegExp]>([
-    ["ok", /Bridge connected/, /share services on this computer/],
+    ["ok", /Local proxy connected/, /share services on this computer/],
     ["permission-needed", /blocked access to your local network/, /site settings/],
-    ["bridge-not-running", /Bridge isn't running/, /Start the PeerShare Bridge/],
-    ["token-rejected", /restarted/, /link the Bridge printed/],
+    ["bridge-not-running", /local proxy isn't running/, /Start the PeerShare local proxy/],
+    ["token-rejected", /restarted/, /link the local proxy printed/],
   ])("%s: says what happened and what to do", (diagnosis, what, todo) => {
     render(<BridgeStatus permission="granted" diagnosis={diagnosis} onCheck={() => {}} />);
     expect(screen.getByText(what)).toBeTruthy();

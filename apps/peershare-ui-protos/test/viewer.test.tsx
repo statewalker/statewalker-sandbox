@@ -28,7 +28,7 @@ describe("U4 — the Guest's viewer", () => {
     const onCloseSession = vi.fn();
     renderViewer({ onCloseSession });
 
-    expect(screen.getByText("SandClaw.ai presents:")).toBeTruthy();
+    expect(screen.getByText("PeerShare:")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close session" }));
     const confirm = await screen.findByRole("alertdialog");
     expect(confirm.textContent).toContain("you need a new invite");
@@ -58,6 +58,18 @@ describe("U4 — the Guest's viewer", () => {
     expect(screen.queryByTitle("Team wiki, shared by Dirk")).toBeNull();
   });
 
+  it("a service that is down says so, and tries again; Dirk away comes first", () => {
+    const onTryAgain = vi.fn();
+    const services = [{ id: "foo", name: "fooService", paused: false, down: true }];
+    renderViewer({ services, onTryAgain });
+    expect(screen.getByText("fooService isn't answering")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onTryAgain).toHaveBeenCalledExactlyOnceWith("foo");
+    cleanup();
+    renderViewer({ services, link: "offline" });
+    expect(screen.queryByText("fooService isn't answering")).toBeNull();
+  });
+
   it("when Dirk's computer is offline, says so and that it reconnects by itself", () => {
     renderViewer({ link: "offline" });
     expect(screen.getByText(/Dirk's computer isn't answering/)).toBeTruthy();
@@ -66,7 +78,7 @@ describe("U4 — the Guest's viewer", () => {
 
   it("after Dirk revokes access, nothing of Dirk's is shown any more", () => {
     renderViewer({ revoked: true });
-    expect(screen.getByText("Dirk removed your access")).toBeTruthy();
+    expect(screen.getByText("Dirk ended your access")).toBeTruthy();
     expect(screen.queryByTitle(/shared by Dirk/)).toBeNull();
   });
 });

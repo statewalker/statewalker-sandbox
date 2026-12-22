@@ -65,7 +65,7 @@ export const healthWords: Record<Health, string> = {
   ok: "Working",
   slow: "Slow",
   down: "Not reachable",
-  disabled: "Off",
+  disabled: "Paused",
   checking: "Testing…",
 };
 

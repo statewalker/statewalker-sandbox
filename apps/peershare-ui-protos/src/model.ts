@@ -5,7 +5,7 @@
 
 export type UpstreamKind = "bridged" | "direct";
 export type Health = "ok" | "slow" | "down" | "disabled" | "checking";
-export type Warning = "ws-needed" | "cookies-set" | "cors-missing";
+export type Warning = "cookies-set" | "cors-missing";
 
 export interface Service {
   id: string;
@@ -20,8 +20,10 @@ export interface Service {
 
 export interface Guest {
   peerId: string;
+  /** The name the Sharer gave when making the Invite. */
   name: string;
   joinedAt: Date;
+  /** In the session now. Nobody is while sharing is off. */
   online: boolean;
 }
 
@@ -30,6 +32,8 @@ export interface Invite {
   url: string;
   expiresAt: Date;
   used: boolean;
+  /** Whom the Sharer made it for; the Guest doesn't see it. */
+  guestName: string;
 }
 
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
