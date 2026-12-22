@@ -133,8 +133,10 @@ export function Scenario(props: FakeMeshInit = {}) {
           <GuestJoin
             sharerName={from}
             stage={guest.stage}
+            returning={guest.session != null}
             onJoin={() => mesh.call({ id: "peershare:join" })}
             onDecline={() => mesh.call({ id: "peershare:decline" })}
+            onCloseSession={() => mesh.call({ id: "peershare:close-session" })}
           />
         )}
         {outside && <OpenInvite onOpen={openLink} />}

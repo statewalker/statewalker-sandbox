@@ -45,6 +45,26 @@ describe("U3 — the Guest opens the invite", () => {
     expect(onJoin).toHaveBeenCalled();
   });
 
+  it("back with a session while Dirk is away: Try again or Close session, no second answer", async () => {
+    const onClose = vi.fn();
+    render(
+      <GuestJoin
+        sharerName="Dirk"
+        stage="machine-offline"
+        returning
+        onJoin={noop}
+        onDecline={noop}
+        onCloseSession={onClose}
+      />,
+    );
+    expect(screen.getByText("You joined Dirk's services before")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Decline" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close session" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close and forget" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("another link opens from here; something else is refused", () => {
     const onOpen = vi.fn();
     render(<OpenInvite onOpen={onOpen} />);

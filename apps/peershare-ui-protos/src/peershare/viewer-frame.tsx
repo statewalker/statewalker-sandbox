@@ -70,7 +70,8 @@ function Notice({
   );
 }
 
-function CloseSession({ sharerName, onClose }: { sharerName: string; onClose: () => void }) {
+/** Close session, which asks first. */
+export function CloseSession({ sharerName, onClose }: { sharerName: string; onClose: () => void }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>

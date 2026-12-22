@@ -40,7 +40,8 @@ export interface GuestState {
   stage: "no-link" | JoinStage | "viewing";
   /** The link on screen. */
   link?: string;
-  /** The link this browser joined with: it lets the Guest back in until the session is closed. */
+  /** The link this browser joined with: any link of this Sharer's lets it back in until the
+   * session is closed, and none but this one is spent. */
   session?: string;
   selected?: string;
   /** The Services as the Sharer last told them: nothing new is heard while sharing is off. */
@@ -251,8 +252,8 @@ export class FakeMesh {
         break;
       case "peershare:open-link":
         this.setGuest({ link: command.url, stage: "invite", revoked: false });
-        // The link this browser joined with lets it back in, without asking again.
-        if (command.url === guest.session) this.join();
+        // A browser that joined is let back in, without asking again.
+        if (guest.session != null) this.join();
         break;
       case "peershare:join":
         this.join();
@@ -305,9 +306,11 @@ export class FakeMesh {
         this.setGuest({ stage: "machine-offline" });
         return;
       }
-      if (guest.link != null && guest.link === guest.session) {
+      if (guest.session != null) {
         if (sharer.guests.some((g) => g.peerId === guest.peerId)) this.enter();
-        else this.endAccess();
+        else if (guest.link === guest.session) this.endAccess();
+        // revoked, and invited again: the new invite is hers to answer
+        else this.setGuest({ session: undefined, stage: "invite" });
         return;
       }
       const invite = sharer.invites.find((i) => i.url === guest.link);
@@ -336,10 +339,6 @@ export class FakeMesh {
     this.setGuest({ stage: "viewing", services: [] });
     this.setGuests((g) => ({ ...g, online: true }));
     this.tellServices();
-    const { services } = this.state.guest;
-    const selected = services.find((s) => s.id === this.state.guest.selected) ?? services[0];
-    this.setGuest({ selected: selected?.id });
-    for (const s of services) this.load(s.id);
   }
 
   /** Revoked: the browser forgets the session, which nobody takes back. */
@@ -347,7 +346,8 @@ export class FakeMesh {
     this.setGuest({ stage: "viewing", revoked: true, session: undefined, services: [] });
   }
 
-  /** The Sharer's Services as the Guest hears of them, the default first, paused ones too. */
+  /** The Sharer's Services as the Guest hears of them, the default first, paused ones too. A new
+   * one is asked for its page; when the one on screen is gone, the first takes its place. */
   private tellServices(): void {
     const { sharer, guest } = this.state;
     if (!sharer.serverOn || guest.stage !== "viewing" || guest.revoked) return;
@@ -359,7 +359,13 @@ export class FakeMesh {
         paused: !s.enabled,
         down: guest.services.find((old) => old.id === s.id)?.down ?? false,
       }));
-    if (JSON.stringify(services) !== JSON.stringify(guest.services)) this.setGuest({ services });
+    if (JSON.stringify(services) === JSON.stringify(guest.services)) return;
+    const selected = services.find((s) => s.id === guest.selected) ?? services[0];
+    this.setGuest({ services, selected: selected?.id });
+    for (const s of services) {
+      const known = guest.services.some((old) => old.id === s.id);
+      if (!known || (s === selected && s.id !== guest.selected)) this.load(s.id);
+    }
   }
 
   /** The Guest's frame asks for a Service's page: it comes, or the Service is down. */
@@ -372,10 +378,13 @@ export class FakeMesh {
     });
   }
 
-  /** Whether a request to a Service gets an answer; a remote site always does here. */
+  /** Whether a request to a Service gets an answer; a remote site always does here. One behind the
+   * local proxy needs the page connected to it, too. */
   private answers(service: Service): boolean {
-    const { bridge, servicesRun } = this.state.world;
-    return service.kind === "direct" || (servicesRun && bridge === "ok");
+    if (service.kind === "direct") return true;
+    const { world, sharer } = this.state;
+    const connected = sharer.bridge === "ok" || sharer.bridge === "checking";
+    return connected && world.bridge === "ok" && world.servicesRun;
   }
 
   /** Tries the local proxy, then every Service behind it. */
@@ -397,6 +406,8 @@ export class FakeMesh {
       // paused, changed or removed meanwhile: this answer is about something else
       const now = this.state.sharer.services.find((s) => s.id === serviceId);
       if (now == null || !now.enabled || now.target !== service.target) return;
+      // the test goes through the local proxy: it tells how that is, too
+      if (service.kind === "bridged") this.setSharer({ bridge: this.state.world.bridge });
       this.updateService(serviceId, { health: this.answers(service) ? "ok" : "down" });
     }, this.latencyMs);
   }

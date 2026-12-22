@@ -29,7 +29,7 @@ pnpm typecheck
 | PeerShare/Sharer/Invite | WhoIsItFor · NewLink (real QR code, copy, "works once") · AlmostExpired · Expired · Used |
 | PeerShare/Sharer/Guests | TwoGuests (revoke asks first) · NobodyYet |
 | PeerShare/Sharer/Bridge | BeforeThePrompt (explains the local network prompt) · WaitingForTheAnswer · Connected · PermissionNeeded · BridgeNotRunning · TokenRejected |
-| PeerShare/Guest/Join | Invite · Joining · MachineOffline · AlreadyUsed · Expired · Declined · OpenAnotherLink |
+| PeerShare/Guest/Join | Invite · Joining · MachineOffline · BackWhileOffline · AlreadyUsed · Expired · Declined · OpenAnotherLink |
 | PeerShare/Guest/Viewer | OneService ("PeerShare: Dirk [Close session]") · Several (picker) · Paused · ServiceDown · SharerOffline · Revoked · NothingShared |
 
 ## Reused and new
@@ -69,7 +69,7 @@ pnpm typecheck
 `decline`, `open` and `close-session`. It
 follows the rules the rungs settled: invites work once for 24 hours, and Pause, Stop,
 Revoke and Close session behave differently from each other. Every invite stays good until it
-is used or expires; the link a guest joined with lets that browser back in until Close session;
+is used or expires; a browser that joined is let back in by any of the links, spending none, until Close session;
 and while sharing is off neither side hears of the other.
 
 What it does not do:
