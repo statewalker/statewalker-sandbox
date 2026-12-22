@@ -39,7 +39,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** "SandClaw.ai presents: Dirk [Close session]" over the service. */
+/** "PeerShare: Dirk [Close session]" over the service. */
 export const OneService: Story = { args: { services: [foo] } };
 
 /** Several: a picker, default first. */
@@ -55,7 +55,10 @@ export const Several: Story = {
 
 export const Paused: Story = { args: { services: [{ ...foo, paused: true }] } };
 
-/** Dirk's tab closed or "Turn off server": reconnects by itself. */
+/** Dirk is there, his service is not. */
+export const ServiceDown: Story = { args: { services: [{ ...foo, down: true }] } };
+
+/** Dirk's tab closed or "Stop sharing": reconnects by itself. */
 export const SharerOffline: Story = { args: { services: [foo], link: "offline" } };
 
 export const Revoked: Story = { args: { services: [foo], revoked: true } };

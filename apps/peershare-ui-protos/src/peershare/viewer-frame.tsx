@@ -20,6 +20,8 @@ export interface ViewerService {
   id: string;
   name: string;
   paused: boolean;
+  /** Its page did not come, though the Sharer is there. */
+  down?: boolean;
 }
 
 export interface ViewerFrameProps {
@@ -31,6 +33,8 @@ export interface ViewerFrameProps {
   revoked?: boolean;
   onSelect: (serviceId: string) => void;
   onCloseSession: () => void;
+  /** Asks again for a Service that was down. */
+  onTryAgain?: (serviceId: string) => void;
   /**
    * What the frame shows. In the app it is the Service in its own isolated
    * origin (`src`, ADR 0003); here a stand-in document.
@@ -48,16 +52,26 @@ const demoDoc = (service: ViewerService, sharer: string) =>
   `<!doctype html><html><body style="font-family:system-ui;margin:2rem">
 <h1>${service.name}</h1><p>A page served by ${sharer}'s computer.</p></body></html>`;
 
-function Notice({ title, children }: { title: string; children: ReactNode }) {
+function Notice({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="grid flex-1 place-content-center gap-2 p-8 text-center">
       <p className="font-medium">{title}</p>
       <p className="text-muted-foreground max-w-md text-sm">{children}</p>
+      {action && <div>{action}</div>}
     </div>
   );
 }
 
-function CloseSession({ sharerName, onClose }: { sharerName: string; onClose: () => void }) {
+/** Close session, which asks first. */
+export function CloseSession({ sharerName, onClose }: { sharerName: string; onClose: () => void }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -91,6 +105,7 @@ export function ViewerFrame({
   revoked = false,
   onSelect,
   onCloseSession,
+  onTryAgain,
   frameFor = (s) => ({ srcDoc: demoDoc(s, sharerName) }),
 }: ViewerFrameProps) {
   const service = services.find((s) => s.id === selected) ?? services[0];
@@ -98,7 +113,7 @@ export function ViewerFrame({
   let body: ReactNode;
   if (revoked) {
     body = (
-      <Notice title={`${sharerName} removed your access`}>
+      <Notice title={`${sharerName} ended your access`}>
         Their services are no longer open to this browser. Ask {sharerName} for a new invite if you
         need them again.
       </Notice>
@@ -113,7 +128,21 @@ export function ViewerFrame({
     body = (
       <Notice title={`${sharerName} paused ${service.name}`}>
         <PauseCircle className="mx-auto mb-2 size-6" />
-        It comes back here as soon as {sharerName} turns it on again.
+        It comes back here as soon as {sharerName} resumes it.
+      </Notice>
+    );
+  } else if (service.down && link !== "offline") {
+    body = (
+      <Notice
+        title={`${service.name} isn't answering`}
+        action={
+          <Button variant="outline" onClick={() => onTryAgain?.(service.id)}>
+            Try again
+          </Button>
+        }
+      >
+        {sharerName} is connected, but this service isn't. Ask {sharerName} to check that it is
+        running, then try again.
       </Notice>
     );
   } else {
@@ -129,7 +158,7 @@ export function ViewerFrame({
   return (
     <div className="bg-background flex h-full min-h-96 w-full flex-col border">
       <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2">
-        <span className="text-muted-foreground text-sm">SandClaw.ai presents:</span>
+        <span className="text-muted-foreground text-sm">PeerShare:</span>
         <span className="flex items-center gap-2 font-medium">
           <span className={cn("size-2 rounded-full", dot[link])} title={link} />
           {sharerName}

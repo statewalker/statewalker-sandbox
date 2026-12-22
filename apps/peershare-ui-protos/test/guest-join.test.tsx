@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GuestJoin, type JoinStage } from "../src/peershare/guest-join.js";
+import { GuestJoin, type JoinStage, OpenInvite } from "../src/peershare/guest-join.js";
 
 afterEach(cleanup);
 
@@ -23,7 +23,7 @@ describe("U3 — the Guest opens the invite", () => {
     const onDecline = vi.fn();
     render(<GuestJoin sharerName="Dirk" stage="invite" onJoin={onJoin} onDecline={onDecline} />);
 
-    expect(screen.getByText("Dirk invited you to see the services.")).toBeTruthy();
+    expect(screen.getByText("Dirk invited you to see their services")).toBeTruthy();
     expect(screen.getByText(/end-to-end encrypted, even on public Wi-Fi/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Join Dirk" }));
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
@@ -43,5 +43,38 @@ describe("U3 — the Guest opens the invite", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onJoin).toHaveBeenCalled();
+  });
+
+  it("back with a session while Dirk is away: Try again or Close session, no second answer", async () => {
+    const onClose = vi.fn();
+    render(
+      <GuestJoin
+        sharerName="Dirk"
+        stage="machine-offline"
+        returning
+        onJoin={noop}
+        onDecline={noop}
+        onCloseSession={onClose}
+      />,
+    );
+    expect(screen.getByText("You joined Dirk's services before")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Decline" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close session" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close and forget" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("another link opens from here; something else is refused", () => {
+    const onOpen = vi.fn();
+    render(<OpenInvite onOpen={onOpen} />);
+    const link = screen.getByLabelText("Invite link");
+    fireEvent.change(link, { target: { value: "https://example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByText("Paste the whole invite link.")).toBeTruthy();
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.change(link, { target: { value: " https://a.org/#join=x&from=Dirk " } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith("https://a.org/#join=x&from=Dirk");
   });
 });
