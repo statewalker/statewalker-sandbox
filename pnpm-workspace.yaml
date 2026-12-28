@@ -98,7 +98,7 @@ catalog:
   ai: ^7.0.127
   citty: ^0.2.2
   comlink: ^4.4.2
-  hono: ^4.13.18
+  hono: ^5.0.5
   idb-keyval: ^6.3.0
   isomorphic-ws: ^5.0.0
   lucide-react: ^1.51.0
