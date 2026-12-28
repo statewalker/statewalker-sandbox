@@ -10,7 +10,7 @@ onlyBuiltDependencies:
   - node-datachannel
 
 catalog:
-  "@biscuit-auth/biscuit-wasm": ^0.6.0
+  "@biscuit-auth/biscuit-wasm": ^0.7.0
   "@chainsafe/libp2p-noise": ^17.0.0
   "@chainsafe/libp2p-yamux": ^8.0.1
   "@changesets/cli": "^3.0.3"
