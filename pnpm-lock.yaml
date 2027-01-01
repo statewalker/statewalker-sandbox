@@ -5269,8 +5269,8 @@ packages:
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
-  browserslist@4.30.0:
-    resolution: {integrity: sha512-t4ozzUM4hG9tl8A7aKwCVFmXBSbKDkYeduivsnuYQ50ZremInN4uYkxAq4AnwqLxOp03cC4cMf3Dl2VkCxOUEQ==}
+  browserslist@4.30.1:
+    resolution: {integrity: sha512-HgwQ8fqZzW2wTpHVOL9I2NB+cCNtwqidQvnFWLsGCCJv/un56bk1Wzh2fHJRsqtPxp7r88VqAW4Ktx7cXbvSKg==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
@@ -8113,7 +8113,7 @@ snapshots:
     dependencies:
       '@babel/compat-data': 7.29.17
       '@babel/helper-validator-option': 7.29.17
-      browserslist: 4.30.0
+      browserslist: 4.30.1
       lru-cache: 5.1.1
       semver: 6.3.2
     optional: true
@@ -11642,13 +11642,13 @@ snapshots:
       node-releases: 2.0.57
       update-browserslist-db: 1.3.4(browserslist@4.29.3)
 
-  browserslist@4.30.0:
+  browserslist@4.30.1:
     dependencies:
       baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001835
       electron-to-chromium: 1.5.518
       node-releases: 2.0.72
-      update-browserslist-db: 1.4.1(browserslist@4.30.0)
+      update-browserslist-db: 1.4.1(browserslist@4.30.1)
     optional: true
 
   bser@2.1.2:
@@ -14200,9 +14200,9 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  update-browserslist-db@1.4.1(browserslist@4.30.0):
+  update-browserslist-db@1.4.1(browserslist@4.30.1):
     dependencies:
-      browserslist: 4.30.0
+      browserslist: 4.30.1
       escalade: 3.2.0
       picocolors: 1.1.1
     optional: true
